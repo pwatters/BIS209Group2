@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note-Taking Application</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 { color: #333; }
+        
+        .header-actions button {
+            padding: 10px 20px;
+            margin-left: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .header-actions button:hover { background: #5568d3; }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            height: fit-content;
+        }
+        
+        .sidebar h3 { margin-bottom: 15px; color: #333; }
+        
+        .category-list button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s;
+        }
+        
+        .category-list button:hover, .category-list button.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .notes-area {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .search-bar button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .note-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .note-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .note-content {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            max-height: 100px;
+            overflow: hidden;
+        }
+        
+        .note-meta {
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .note-category {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 { margin-bottom: 20px; color: #333; }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea { min-height: 200px; resize: vertical; }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-primary { background: #667eea; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .message.success { background: #d4edda; color: #155724; }
+        .message.error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 My Notes</h1>
+            <div class="header-actions">
+                <button onclick="openCreateModal()">➕ New Note</button>
+                <button onclick="exportNotes('json')">📥 Export JSON</button>
+                <button onclick="exportNotes('txt')">📄 Export TXT</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <h3>Categories</h3>
+                <div class="category-list">
+                    <button class="active" onclick="filterByCategory('')">All Notes</button>
+                    <button onclick="filterByCategory('General')">General</button>
+                    <button onclick="filterByCategory('Work')">Work</button>
+                    <button onclick="filterByCategory('Personal')">Personal</button>
+                </div>
+            </div>
+            
+            <div class="notes-area">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search notes...">
+                    <button onclick="searchNotes()">🔍 Search</button>
+                </div>
+                
+                <div id="message" class="message"></div>
+                <div id="notesGrid" class="notes-grid"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <h2>Create New Note</h2>
+            <div id="createMessage" class="message"></div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label>Title:</label>
+                    <input type="text" id="createTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Category:</label>
+                    <select id="createCategory">
+                        <option>General</option>
+                        <option>Work</option>
+                        <option>Personal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Content:</label>
+                    <textarea id="createContent" required></textarea>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-secondary" onclick="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <h2 id="viewTitle"></h2>
+            <div id="viewMessage" class="message"></div>
+            <p><strong>Category:</strong> <span id="viewCategory"></span></p>
+            <p><strong>Created:</strong> <span id="viewDate"></span></p>
+            <hr style="margin: 20px 0;">
+            <div id="viewContent" style="white-space: pre-wrap; line-height: 1.6;"></div>
+            <div class="button-group" style="margin-top: 20px;">
+                <button class="btn-danger" onclick="deleteCurrentNote()">Delete</button>
+                <button class="btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentNoteId = null;
+        
+        window.addEventListener('load', () => loadNotes());
+        
+        async function loadNotes(category = '') {
+            const url = category ? `/api/notes?category=${encodeURIComponent(category)}` : '/api/notes';
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayNotes(data.notes);
+                } else {
+                    showMessage('message', data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('message', 'Failed to load notes', 'error');
+            }
+        }
+        
+        function displayNotes(notes) {
+            const grid = document.getElementById('notesGrid');
+            
+            if (notes.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #999;">No notes found</p>';
+                return;
+            }
+            
+            grid.innerHTML = '';
+            notes.forEach(note => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.onclick = () => viewNote(note.id);
+                
+                card.innerHTML = `
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-content">${note.content}</div>
+                    <div class="note-meta">
+                        <span class="note-category">${note.category}</span>
+                        <span>${new Date(note.created_at).toLocaleDateString()}</span>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        async function viewNote(id) {
+            try {
+                const response = await fetch(`/api/note?id=${id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentNoteId = id;
+                    document.getElementById('viewTitle').textContent = data.note.title;
+                    document.getElementById('viewCategory').textContent = data.note.category;
+                    document.getElementById('viewDate').textContent = data.note.created_at;
+                    document.getElementById('viewContent').textContent = data.note.content;
+                    document.getElementById('viewModal').style.display = 'flex';
+                }
+            } catch (error) {
+                showMessage('message', 'Failed to load note', 'error');
+            }
+        }
+        
+        function openCreateModal() {
+            document.getElementById('createModal').style.display = 'flex';
+        }
+        
+        function closeCreateModal() {
+            document.getElementById('createModal').style.display = 'none';
+            document.getElementById('createForm').reset();
+        }
+        
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+            currentNoteId = null;
+        }
+        
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                title: document.getElementById('createTitle').value,
+                content: document.getElementById('createContent').value,
+                category: document.getElementById('createCategory').value
+            };
+            
+            try {
+                const response = await fetch('/api/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('createMessage', result.message, 'success');
+                    setTimeout(() => {
+                        closeCreateModal();
+                        loadNotes();
+                    }, 1000);
+                } else {
+                    showMessage('createMessage', result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('createMessage', 'Failed to create note', 'error');
+            }
+        });
+        
+        async function deleteCurrentNote() {
+            if (!confirm('Are you sure you want to delete this note?')) return;
+            
+            try {
+                const response = await fetch('/api/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: currentNoteId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('viewMessage', data.message, 'success');
+                    setTimeout(() => {
+                        closeViewModal();
+                        loadNotes();
+                    }, 1000);
+                }
+            } catch (error) {
+                showMessage('viewMessage', 'Failed to delete note', 'error');
+            }
+        }
+        
+        async function searchNotes() {
+            const query = document.getElementById('searchInput').value;
+            
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayNotes(data.notes);
+                } else {
+                    showMessage('message', data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('message', 'Search failed', 'error');
+            }
+        }
+        
+        function filterByCategory(category) {
+            document.querySelectorAll('.category-list button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            loadNotes(category);
+        }
+        
+        function exportNotes(format) {
+            window.location.href = `/api/export?format=${format}`;
+        }
+        
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = `message ${type}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+        
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchNotes();
+        });
+    </script>
+</body>
+</html>

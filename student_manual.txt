@@ -1,0 +1,395 @@
+# BIS312 Software Security and Quality Assurance
+## Practice Applications - Student Guide
+
+---
+
+## ⚠️ Important Notice
+
+These applications contain **deliberate security vulnerabilities** for educational purposes. They are designed to help you learn about:
+- Common security vulnerabilities
+- Security testing techniques
+- Software quality assurance
+- Automated testing
+
+**DO NOT:**
+- Deploy these applications to production
+- Use them on public networks
+- Store real/sensitive data in them
+- Share them outside this course
+
+---
+
+## 📋 Prerequisites
+
+### Required Software
+- **Python 3.7 or higher**
+  - Check version: `python --version` or `python3 --version`
+  - Download from: https://www.python.org/downloads/
+
+### Optional (Recommended) Tools
+- **Burp Suite Community Edition** - For security testing
+- **OWASP ZAP** - Alternative security testing tool
+- **Postman** - For API testing
+- **Git** - For version control
+
+---
+
+## 🚀 Getting Started
+
+### Step 1: Download the Applications
+
+Download and extract the course files to a folder, e.g., `C:\BIS312` or `~/BIS312`
+
+Your folder structure should look like:
+```
+BIS312/
+├── app1_user_management.py
+├── setup_app1.py
+├── app1_index.html
+├── app1_login.html
+├── app1_register.html
+├── app1_profile.html
+├── app2_file_service.py
+├── setup_app2.py
+├── app2_index.html
+├── app3_notes.py
+├── setup_app3.py
+├── app3_index.html
+└── README.md (this file)
+```
+
+### Step 2: Set Up Each Application
+
+#### Application 1: User Management System
+
+```bash
+# Navigate to the folder
+cd BIS312
+
+# Create the database and sample data
+python setup_app1.py
+
+# Start the server
+python app1_user_management.py
+```
+
+You should see:
+```
+============================================================
+User Management System - VULNERABLE APPLICATION
+============================================================
+Server running on http://localhost:8001
+Press Ctrl+C to stop
+============================================================
+```
+
+**Test it:** Open your browser to http://localhost:8001
+
+**Default credentials:**
+- Username: `admin` / Password: `admin123`
+- Username: `john_doe` / Password: `password123`
+
+---
+
+#### Application 2: File Upload/Download Service
+
+**Open a NEW terminal/command prompt** (keep App 1 running)
+
+```bash
+cd BIS312
+
+# Create upload directory and sample files
+python setup_app2.py
+
+# Start the server
+python app2_file_service.py
+```
+
+You should see:
+```
+============================================================
+File Upload/Download Service - VULNERABLE APPLICATION
+============================================================
+Server running on http://localhost:8002
+Upload directory: C:\BIS312\uploads
+Press Ctrl+C to stop
+============================================================
+```
+
+**Test it:** Open http://localhost:8002
+
+---
+
+#### Application 3: Note-Taking Application
+
+**Open another NEW terminal/command prompt** (keep App 1 and 2 running)
+
+```bash
+cd BIS312
+
+# Create the database and sample notes
+python setup_app3.py
+
+# Start the server
+python app3_notes.py
+```
+
+You should see:
+```
+============================================================
+Note-Taking Application - VULNERABLE APPLICATION
+============================================================
+Server running on http://localhost:8003
+Press Ctrl+C to stop
+============================================================
+```
+
+**Test it:** Open http://localhost:8003
+
+---
+
+## 🧪 Testing the Applications
+
+### Manual Testing
+
+You should now have three applications running:
+- App 1: http://localhost:8001 (User Management)
+- App 2: http://localhost:8002 (File Service)
+- App 3: http://localhost:8003 (Notes)
+
+Explore each application:
+1. Click around the interface
+2. Try creating accounts, uploading files, creating notes
+3. Use browser DevTools (F12) to inspect network requests
+4. Try unusual inputs to see what happens
+
+### Using Security Testing Tools
+
+#### Burp Suite
+1. Configure your browser to use Burp as a proxy (127.0.0.1:8080)
+2. Browse the applications through Burp
+3. Use the **Repeater** to modify requests
+4. Use the **Intruder** for automated testing
+
+#### OWASP ZAP
+1. Start ZAP and configure as proxy
+2. Use **Automated Scan** on http://localhost:8001
+3. Review findings in the Alerts tab
+
+#### Postman
+1. Create a new Collection
+2. Test API endpoints directly:
+   - POST http://localhost:8001/api/login
+   - GET http://localhost:8002/api/files
+   - POST http://localhost:8003/api/create
+
+---
+
+## 📝 Assessment Guidelines
+
+### Assessment 1: Security Analysis (Week 5, 30%)
+
+**What to do:**
+1. Analyze all three applications for security vulnerabilities
+2. Document each vulnerability you find
+3. Demonstrate how to exploit it (proof-of-concept)
+4. Recommend fixes with code examples
+
+**Expected vulnerabilities:**
+- SQL Injection
+- Cross-Site Scripting (XSS)
+- Path Traversal
+- Insecure Direct Object Reference (IDOR)
+- Authentication/Authorization issues
+- And more...
+
+**Tools you can use:**
+- Burp Suite / OWASP ZAP
+- Browser DevTools
+- curl / Postman
+- Manual code review
+
+**Report format:** 1500 word equivalence
+
+---
+
+### Assessment 2: Testing Lifecycle (Week 11, 40%, Group)
+
+**What to do:**
+1. Form groups (check Canvas for group size)
+2. Choose ONE application
+3. Create a comprehensive test plan
+4. Execute tests and document results
+5. Present findings to the class
+
+**Deliverables:**
+- Test plan document
+- Test execution results
+- Defect reports
+- 10-minute group presentation
+
+**Word count:** 2000 words equivalent per student
+
+---
+
+### Assessment 3: Automated Testing (Week 12, 30%)
+
+**What to do:**
+1. Write automated test scripts using pytest
+2. Tests should cover functionality AND security
+3. Include test documentation
+4. Scripts must execute via CI/CD (GitHub Actions)
+
+**Requirements:**
+- Tests must actually run (`pytest test_your_name.py`)
+- Minimum 10 test cases
+- Test coverage report
+- README with instructions
+
+**See `test_sample.py` for examples**
+
+---
+
+## 🔧 Troubleshooting
+
+### "Port already in use" error
+**Problem:** Another program is using port 8001, 8002, or 8003
+
+**Solution:**
+1. Stop any previous instances of the applications
+2. Or, edit the Python files to use different ports:
+   ```python
+   server_address = ('', 8001)  # Change to 8011, 9001, etc.
+   ```
+
+### "Module not found" error
+**Problem:** Missing Python packages
+
+**Solution:**
+```bash
+pip install pytest requests
+```
+
+### Database errors
+**Problem:** Corrupted or locked database
+
+**Solution:**
+```bash
+# Delete and recreate databases
+rm app1_users.db app3_notes.db
+python setup_app1.py
+python setup_app3.py
+```
+
+### Can't access applications in browser
+**Problem:** Firewall blocking localhost
+
+**Solution:**
+1. Check Windows Firewall settings
+2. Try http://127.0.0.1:8001 instead of localhost
+3. Temporarily disable antivirus
+
+---
+
+## 📚 Additional Resources
+
+### Learning SQL Injection
+- OWASP SQL Injection Guide: https://owasp.org/www-community/attacks/SQL_Injection
+- PortSwigger SQL Injection Tutorial: https://portswigger.net/web-security/sql-injection
+
+### Learning XSS
+- OWASP XSS Guide: https://owasp.org/www-community/attacks/xss/
+- Try XSS payloads: https://github.com/payloadbox/xss-payload-list
+
+### Testing Resources
+- pytest Documentation: https://docs.pytest.org/
+- requests Library: https://requests.readthedocs.io/
+
+### Security Tools
+- Burp Suite: https://portswigger.net/burp/communitydownload
+- OWASP ZAP: https://www.zaproxy.org/download/
+
+---
+
+## 💡 Tips for Success
+
+### For Security Analysis (Assessment 1)
+1. **Start simple** - Test obvious inputs first (', ", --, ;)
+2. **Document everything** - Screenshot your findings
+3. **Think like an attacker** - What would someone malicious do?
+4. **Read error messages** - They often reveal information
+5. **Check the source code** - It's provided for learning
+
+### For Testing (Assessment 2)
+1. **Plan before testing** - Create your test plan FIRST
+2. **Use test case templates** - Be systematic
+3. **Test both positive and negative scenarios**
+4. **Document defects clearly** - Steps to reproduce are crucial
+5. **Divide work fairly** - Everyone contributes equally
+
+### For Automation (Assessment 3)
+1. **Start with simple tests** - Get one test working first
+2. **Use assertions effectively** - Test expected outcomes
+3. **Follow naming conventions** - test_functionality_expected_result
+4. **Comment your code** - Explain what each test does
+5. **Make it reproducible** - Anyone should be able to run your tests
+
+---
+
+## 🆘 Getting Help
+
+### During Labs
+- Ask your instructor/tutor
+- Work with classmates
+- Use the lab time effectively
+
+### Outside Labs
+- Post questions on Canvas discussion board
+- Email your instructor
+- Check the course resources on Canvas
+
+### Technical Issues
+- Check this README first
+- Google the error message
+- Ask on Stack Overflow (without revealing it's a vulnerable app)
+
+---
+
+## ✅ Checklist
+
+Before starting assessments, make sure you can:
+
+- [ ] Run all three applications simultaneously
+- [ ] Login to App 1 with provided credentials
+- [ ] Upload and download files in App 2
+- [ ] Create and view notes in App 3
+- [ ] Open browser DevTools and inspect network traffic
+- [ ] Install and configure at least one security testing tool
+- [ ] Run the sample test script: `pytest test_sample.py`
+
+---
+
+## 📞 Contact
+
+**Subject Coordinator:** Paul Watters
+**Canvas:** BIS312 Software Security and Quality Assurance
+
+**Office Hours:** Check Canvas for current schedule
+
+---
+
+## 🎯 Learning Outcomes
+
+By completing work with these applications, you will be able to:
+
+1. ✅ Justify software security measures to ensure the overall security of software systems
+2. ✅ Explain software quality assurance processes to meet user requirements
+3. ✅ Formulate a test plan and implement software testing environments
+4. ✅ Design, implement, and maintain automated test scripts
+5. ✅ Adhere to ethical standards in software testing
+
+---
+
+**Good luck with your assessments! 🚀**
+
+*Last updated: January 2026*
